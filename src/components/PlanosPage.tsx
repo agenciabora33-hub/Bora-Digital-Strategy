@@ -34,10 +34,7 @@ export const PlanosPage: React.FC<PlanosPageProps> = ({ onBackToHome }) => {
   const selectedPlan = PRICING_PLANS.find((p) => p.id === selectedPlanId) || PRICING_PLANS[2];
 
   const getProposalUrl = () => {
-    if (typeof window !== 'undefined') {
-      return `${window.location.origin}/planos`;
-    }
-    return 'https://boradigital.com.br/planos';
+    return 'https://boradigitalstrategy.com.br/planos';
   };
 
   const copyProposalLink = async () => {

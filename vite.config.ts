@@ -16,9 +16,9 @@ export default defineConfig(() => {
             const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString();
             // Clean host: take first if comma-separated proxy list and strip port
             const hostClean = rawHost.split(',')[0].trim().split(':')[0];
-            const currentHost = (hostClean && (hostClean.includes('vercel.app') || hostClean.includes('run.app') || hostClean.includes('.')))
-              ? hostClean
-              : 'bora-digital-strategy.vercel.app';
+            const currentHost = (hostClean && hostClean.includes('boradigitalstrategy.com.br'))
+              ? 'boradigitalstrategy.com.br'
+              : 'boradigitalstrategy.com.br';
             const baseUrl = `https://${currentHost}`;
             const todayIso = new Date().toISOString().split('T')[0];
 
@@ -41,7 +41,7 @@ export default defineConfig(() => {
 
             // Bing Webmaster Tools XML Authentication
             if (urlPathLower === '/bingsiteauth.xml') {
-              const xmlContent = `<?xml version="1.0"?>\n<users>\n\t<user>f49766fae89f46cfbfb86b2daaede1ab</user>\n\t<user>d327c1871dbe4d068c9f53d68108a98d</user>\n</users>`;
+              const xmlContent = `<?xml version="1.0"?>\n<users>\n\t<user>98F0A27B0D9CB1629C6C40110EBA6414</user>\n</users>`;
               res.setHeader('Content-Type', 'application/xml; charset=utf-8');
               res.setHeader('Content-Length', Buffer.byteLength(xmlContent, 'utf-8'));
               res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -56,20 +56,6 @@ export default defineConfig(() => {
             // IndexNow / Bing Webmaster Plaintext Key Authentication (Official Key)
             if (urlPathLower === '/f49766fae89f46cfbfb86b2daaede1ab.txt') {
               const txtContent = 'f49766fae89f46cfbfb86b2daaede1ab';
-              res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-              res.setHeader('Content-Length', Buffer.byteLength(txtContent, 'utf-8'));
-              res.setHeader('Cache-Control', 'public, max-age=3600');
-              if (req.method === 'HEAD') {
-                res.end();
-                return;
-              }
-              res.end(txtContent);
-              return;
-            }
-
-            // IndexNow / Bing Webmaster Legacy Key Authentication
-            if (urlPathLower === '/d327c1871dbe4d068c9f53d68108a98d.txt') {
-              const txtContent = 'd327c1871dbe4d068c9f53d68108a98d';
               res.setHeader('Content-Type', 'text/plain; charset=utf-8');
               res.setHeader('Content-Length', Buffer.byteLength(txtContent, 'utf-8'));
               res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -155,7 +141,7 @@ export default defineConfig(() => {
 
             // Dynamic robots.txt
             if (urlPathLower === '/robots.txt') {
-              const robotsTxt = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-InspectionTool\nAllow: /\n\nUser-agent: GoogleOther\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: Applebot\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: FacebookBot\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nSitemap: ${baseUrl}/sitemap.txt\n`;
+              const robotsTxt = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-InspectionTool\nAllow: /\n\nUser-agent: GoogleOther\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: msnbot\nAllow: /\n\nUser-agent: adidxbot\nAllow: /\n\nUser-agent: Applebot\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: FacebookBot\nAllow: /\n\nUser-agent: facebot\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nSitemap: ${baseUrl}/sitemap.txt\n`;
               res.setHeader('Content-Type', 'text/plain; charset=utf-8');
               res.setHeader('Content-Length', Buffer.byteLength(robotsTxt, 'utf-8'));
               res.setHeader('Cache-Control', 'public, max-age=3600');

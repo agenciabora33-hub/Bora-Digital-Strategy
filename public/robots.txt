@@ -13,6 +13,12 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
+User-agent: msnbot
+Allow: /
+
+User-agent: adidxbot
+Allow: /
+
 User-agent: Applebot
 Allow: /
 
@@ -28,5 +34,8 @@ Allow: /
 User-agent: FacebookBot
 Allow: /
 
-Sitemap: https://bora-digital-strategy.vercel.app/sitemap.xml
-Sitemap: https://bora-digital-strategy.vercel.app/sitemap.txt
+User-agent: facebot
+Allow: /
+
+Sitemap: https://boradigitalstrategy.com.br/sitemap.xml
+Sitemap: https://boradigitalstrategy.com.br/sitemap.txt

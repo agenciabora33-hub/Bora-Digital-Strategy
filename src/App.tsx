@@ -155,10 +155,7 @@ export default function App() {
 
     if (typeof window !== 'undefined') {
       document.title = currentTitle;
-      const origin =
-        window.location.origin && !window.location.origin.includes('localhost')
-          ? window.location.origin
-          : 'https://bora-digital-strategy.vercel.app';
+      const origin = 'https://boradigitalstrategy.com.br';
       const canonicalUrl = `${origin}${currentPath === '/' ? '/' : currentPath}`;
       const canonicalEl = document.querySelector('link[rel="canonical"]');
       if (canonicalEl) {

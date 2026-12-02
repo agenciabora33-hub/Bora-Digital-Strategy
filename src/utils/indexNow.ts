@@ -1,8 +1,8 @@
 /**
  * IndexNow Protocol Integration & Automation
  * Official standard supported by Microsoft Bing, Yandex, Seznam, Naver.
- * Key: d327c1871dbe4d068c9f53d68108a98d
- * Verification File: /d327c1871dbe4d068c9f53d68108a98d.txt
+ * Key: f49766fae89f46cfbfb86b2daaede1ab
+ * Verification File: /f49766fae89f46cfbfb86b2daaede1ab.txt
  */
 
 export const INDEXNOW_KEY = 'f49766fae89f46cfbfb86b2daaede1ab';
@@ -47,10 +47,7 @@ export interface IndexNowResult {
  */
 export function getAllSiteUrls(customOrigin?: string): string[] {
   const origin =
-    customOrigin ||
-    (typeof window !== 'undefined' && window.location.origin && !window.location.origin.includes('localhost')
-      ? window.location.origin
-      : 'https://bora-digital-strategy.vercel.app');
+    customOrigin || 'https://boradigitalstrategy.com.br';
 
   return CORE_SITE_SLUGS.map((slug) => (slug ? `${origin}/${slug}` : `${origin}/`));
 }
@@ -59,21 +56,14 @@ export function getAllSiteUrls(customOrigin?: string): string[] {
  * Submits URL list to IndexNow via local proxy or direct API
  */
 export async function submitToIndexNow(customUrls?: string[]): Promise<IndexNowResult> {
-  const origin =
-    typeof window !== 'undefined' && window.location.origin && !window.location.origin.includes('localhost')
-      ? window.location.origin
-      : 'https://bora-digital-strategy.vercel.app';
-
-  const host =
-    typeof window !== 'undefined' && window.location.host && !window.location.host.includes('localhost')
-      ? window.location.host
-      : 'bora-digital-strategy.vercel.app';
+  const origin = 'https://boradigitalstrategy.com.br';
+  const host = 'boradigitalstrategy.com.br';
 
   const urls = customUrls && customUrls.length > 0 ? customUrls : getAllSiteUrls(origin);
   const keyLocation = `${origin}/${INDEXNOW_KEY_FILE}`;
   const timestamp = new Date().toISOString();
 
-  // Try proxy submission first (avoids browser CORS restrictions)
+  // Try serverless API / proxy submission first (avoids browser CORS restrictions)
   try {
     const response = await fetch('/api/indexnow/submit', {
       method: 'POST',
@@ -88,7 +78,8 @@ export async function submitToIndexNow(customUrls?: string[]): Promise<IndexNowR
       }),
     });
 
-    if (response.ok) {
+    const contentType = response.headers.get('content-type') || '';
+    if (response.ok && contentType.includes('application/json')) {
       const data = await response.json();
       recordSuccessfulSubmission(urls);
       return {

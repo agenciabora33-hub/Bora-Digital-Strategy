@@ -65,9 +65,7 @@ export const ServiceKeywordPage: React.FC<ServiceKeywordPageProps> = ({ slug, on
     if (ogDesc) ogDesc.setAttribute('content', pageData.seo.ogDescription);
 
     const ogUrl = document.querySelector('meta[property="og:url"]');
-    const currentCanonicalUrl = typeof window !== 'undefined'
-      ? `${window.location.origin}${pageData.seo.canonicalPath}`
-      : `https://boradigital.com.br${pageData.seo.canonicalPath}`;
+    const currentCanonicalUrl = `https://boradigitalstrategy.com.br${pageData.seo.canonicalPath}`;
     if (ogUrl) ogUrl.setAttribute('content', currentCanonicalUrl);
 
     // 4. Update Canonical Link tag
@@ -78,6 +76,9 @@ export const ServiceKeywordPage: React.FC<ServiceKeywordPageProps> = ({ slug, on
     }
 
     // 5. Update Twitter Tags
+    const twitterUrl = document.querySelector('meta[name="twitter:url"]');
+    if (twitterUrl) twitterUrl.setAttribute('content', currentCanonicalUrl);
+
     const twitterTitle = document.querySelector('meta[name="twitter:title"]');
     if (twitterTitle) twitterTitle.setAttribute('content', pageData.seo.ogTitle);
 
@@ -117,13 +118,13 @@ export const ServiceKeywordPage: React.FC<ServiceKeywordPageProps> = ({ slug, on
               '@type': 'ListItem',
               'position': 1,
               'name': 'Início',
-              'item': typeof window !== 'undefined' ? window.location.origin : 'https://boradigital.com.br'
+              'item': 'https://boradigitalstrategy.com.br/'
             },
             {
               '@type': 'ListItem',
               'position': 2,
               'name': 'Serviços Estratégicos',
-              'item': typeof window !== 'undefined' ? `${window.location.origin}/#servicos` : 'https://boradigital.com.br/#servicos'
+              'item': 'https://boradigitalstrategy.com.br/#servicos'
             },
             {
               '@type': 'ListItem',
@@ -145,7 +146,7 @@ export const ServiceKeywordPage: React.FC<ServiceKeywordPageProps> = ({ slug, on
             'alternateName': COMPANY_INFO.shortName,
             'telephone': COMPANY_INFO.phoneFormatted,
             'email': COMPANY_INFO.email,
-            'url': typeof window !== 'undefined' ? window.location.origin : 'https://boradigital.com.br',
+            'url': 'https://boradigitalstrategy.com.br',
             'address': {
               '@type': 'PostalAddress',
               'streetAddress': `${COMPANY_INFO.address.street}, ${COMPANY_INFO.address.suite}`,

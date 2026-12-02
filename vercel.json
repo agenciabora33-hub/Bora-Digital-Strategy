@@ -1,6 +1,18 @@
 {
-  "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.boradigitalstrategy.com.br"
+        }
+      ],
+      "destination": "https://boradigitalstrategy.com.br/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/sitemap.xml",
@@ -33,13 +45,6 @@
       ]
     },
     {
-      "source": "/d327c1871dbe4d068c9f53d68108a98d.txt",
-      "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
-      ]
-    },
-    {
       "source": "/f49766fae89f46cfbfb86b2daaede1ab.txt",
       "headers": [
         { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
@@ -49,7 +54,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|.*\\.[\\w]+$).*)",
+      "source": "/((?!api/|assets/|.*\\.[\\w]+$).*)",
       "destination": "/index.html"
     }
   ]

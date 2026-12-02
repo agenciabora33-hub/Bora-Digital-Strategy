@@ -11,7 +11,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenPlanosPage
   const [copiedLink, setCopiedLink] = useState(false);
 
   const copyProposalUrl = async () => {
-    const url = typeof window !== 'undefined' ? `${window.location.origin}/planos` : 'https://boradigital.com.br/planos';
+    const url = 'https://boradigitalstrategy.com.br/planos';
     try {
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(url);

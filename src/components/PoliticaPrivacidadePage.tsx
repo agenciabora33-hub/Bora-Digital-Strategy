@@ -382,7 +382,7 @@ export const PoliticaPrivacidadePage: React.FC<PoliticaPrivacidadePageProps> = (
             <ul className="space-y-2 list-disc list-inside text-xs text-stone-400 pt-1">
               <li>
                 <strong className="text-stone-200">Protocolo IndexNow:</strong> Implementamos a chave criptográfica verificada
-                (<code className="text-amber-300">d327c1871dbe4d068c9f53d68108a98d</code>) para notificar instantaneamente os mecanismos de busca
+                (<code className="text-amber-300">f49766fae89f46cfbfb86b2daaede1ab</code>) para notificar instantaneamente os mecanismos de busca
                 (Microsoft Bing, Yandex, Seznam) sobre URLs novas ou alteradas. Essa comunicação envolve unicamente endereços web de páginas públicas,
                 sem qualquer transmissão de dados pessoais de usuários.
               </li>
