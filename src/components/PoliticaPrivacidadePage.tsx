@@ -316,12 +316,12 @@ export const PoliticaPrivacidadePage: React.FC<PoliticaPrivacidadePageProps> = (
               <div className="p-3.5 rounded-xl bg-stone-900 border border-stone-800">
                 <h4 className="font-bold text-white flex items-center gap-2 mb-1">
                   <span className="w-2 h-2 rounded-full bg-blue-400" />
-                  Google Tag Manager e Google Analytics 4 (ID: G-G0VHDNNSB1)
+                  Google Tag Manager e Google Analytics (ID: GTM-5H4TQGXJ)
                 </h4>
                 <p className="text-xs text-stone-400">
-                  Utilizamos a biblioteca oficial <code className="text-stone-300">gtag.js</code> configurada com a propriedade de mensuração
-                  <strong> G-G0VHDNNSB1</strong>. O Google Analytics coleta informações como visualizações de página, tipo de dispositivo e conversões
-                  sem associar esses dados a identidades civis de pessoas físicas. O IP dos usuários é anonimizado por padrão na arquitetura do GA4.
+                  Utilizamos o contêiner oficial do Google Tag Manager (<code className="text-stone-300">GTM-5H4TQGXJ</code>) para mensuração de audiência.
+                  O Google Analytics coleta informações como visualizações de página, tipo de dispositivo e conversões
+                  sem associar esses dados a identidades civis de pessoas físicas. O IP dos usuários é anonimizado por padrão.
                 </p>
               </div>
 

@@ -1,6 +1,5 @@
 /**
- * Google Analytics 4 (gtag.js) utility
- * Measurement ID: G-G0VHDNNSB1
+ * Google Tag Manager / Google Analytics (GTM-5H4TQGXJ) utility
  */
 
 declare global {
@@ -10,26 +9,37 @@ declare global {
   }
 }
 
-export const GA_TRACKING_ID = 'G-G0VHDNNSB1';
+export const GTM_CONTAINER_ID = 'GTM-5H4TQGXJ';
 
 /**
- * Dispatches an SPA page view to Google Analytics 4
+ * Dispatches an SPA page view via dataLayer / gtag for GTM
  */
 export function trackPageView(url: string, title?: string) {
-  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-    window.gtag('config', GA_TRACKING_ID, {
-      page_path: url,
-      page_title: title || document.title,
-    });
-  }
+  if (typeof window === 'undefined') return;
+  const pageTitle = title || document.title;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: 'page_view',
+    page_path: url,
+    page_title: pageTitle,
+  });
 }
 
 /**
- * Dispatches a custom GA4 conversion or interaction event
+ * Dispatches a custom conversion or interaction event
  */
 export function trackEvent(action: string, category: string, label?: string, value?: number) {
-  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+  if (typeof window === 'undefined') return;
+  if (typeof window.gtag === 'function') {
     window.gtag('event', action, {
+      event_category: category,
+      event_label: label,
+      value: value,
+    });
+  } else {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: action,
       event_category: category,
       event_label: label,
       value: value,
