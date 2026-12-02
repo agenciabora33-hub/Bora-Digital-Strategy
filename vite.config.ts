@@ -223,6 +223,47 @@ export default defineConfig(() => {
           });
         },
       },
+      {
+        name: 'critical-and-async-css',
+        apply: 'build',
+        transformIndexHtml: {
+          order: 'post',
+          handler(html: string, ctx?: { bundle?: unknown }) {
+            if (!ctx?.bundle) return html;
+
+            const criticalCss = `<style id="critical-css">
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background-color:#121417}
+body{margin:0;background-color:#121417;color:#f3f4f6;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+#main-navbar{position:sticky;top:0;z-index:50;background-color:rgba(15,17,20,.92);border-bottom:1px solid #2a2e33}
+#main-navbar>div{max-width:80rem;margin:0 auto;padding:.625rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.nav-logo-img{display:block;width:147px;height:56px;object-fit:contain}
+@media(min-width:640px){.nav-logo-img{width:210px;height:80px}}
+.hidden{display:none}
+.flex{display:flex}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+@media(min-width:768px){.md\\:flex{display:flex!important}.md\\:hidden{display:none!important}}
+#hero-section{position:relative;padding:2.5rem 0 3.5rem;min-height:540px}
+#hero-heading{margin:0;color:#fff;font-weight:800;line-height:1.12}
+#floating-whatsapp-container{position:fixed;bottom:1.25rem;right:1.25rem;z-index:40}
+#btn-whatsapp-flutuante{width:3.5rem;height:3.5rem;border-radius:9999px;background-color:#25d366;color:#020617;display:flex;align-items:center;justify-content:center;border:0}
+</style>`;
+
+            let outputHtml = html.replace(
+              /<link\s+rel="stylesheet"([^>]*?)href="([^"]+\.css)"([^>]*?)>/gi,
+              (_match, before: string, href: string, after: string) => {
+                const attrs = `${before}${after}`.trim();
+                const attrStr = attrs ? ` ${attrs}` : '';
+                return `<link rel="preload" as="style" href="${href}"${attrStr}><link rel="stylesheet" href="${href}"${attrStr} media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${href}"${attrStr}></noscript>`;
+              }
+            );
+
+            return outputHtml.replace('</head>', `${criticalCss}\n  </head>`);
+          },
+        },
+      },
     ],
     resolve: {
       alias: {
@@ -230,11 +271,23 @@ export default defineConfig(() => {
       },
     },
     build: {
+      sourcemap: 'hidden',
+      cssCodeSplit: true,
       rollupOptions: {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules/three')) {
               return 'three';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'icons';
+            }
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'react-vendor';
             }
           },
         },

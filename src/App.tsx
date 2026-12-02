@@ -17,11 +17,9 @@ import { FAQSection } from './components/FAQSection';
 import { WhatsAppFloatingButton } from './components/WhatsAppFloatingButton';
 import { Footer } from './components/Footer';
 import { Ambient3DGrid } from './components/3d/Ambient3DGrid';
-import { MessageCircle, ArrowRight, CheckCircle2, ShieldCheck, PhoneCall } from 'lucide-react';
-import { COMPANY_INFO, buildWhatsAppUrl } from './data/content';
+import { MessageCircle, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { buildWhatsAppUrl } from './data/content';
 import { SEO_PAGES } from './data/seoPages';
-import { IndexNowModal } from './components/IndexNowModal';
-import { autoSyncIndexNowIfDue } from './utils/indexNow';
 import { trackPageView } from './utils/analytics';
 
 // Lazy load dedicated sub-pages so they do not burden the initial landing page bundle
@@ -47,7 +45,6 @@ export default function App() {
     const hash = window.location.hash.toLowerCase();
     const search = window.location.search.toLowerCase();
 
-    // Check Termos de Uso route
     if (
       path.startsWith('/termos-de-uso') ||
       path.startsWith('/termos') ||
@@ -60,7 +57,6 @@ export default function App() {
       return { view: 'termos' };
     }
 
-    // Check Políticas de Privacidade route
     if (
       path.startsWith('/politicas-de-privacidade') ||
       path.startsWith('/politica-de-privacidade') ||
@@ -75,7 +71,6 @@ export default function App() {
       return { view: 'privacidade' };
     }
 
-    // Check Planos route
     if (
       path.startsWith('/planos') ||
       path.startsWith('/precos') ||
@@ -89,7 +84,6 @@ export default function App() {
       return { view: 'planos' };
     }
 
-    // Check specific keyword pages
     const knownSlugs = Object.keys(SEO_PAGES);
     for (const slug of knownSlugs) {
       if (
@@ -108,12 +102,8 @@ export default function App() {
   const [routeState, setRouteState] = useState<{ view: AppView; slug?: string }>(() => {
     return detectInitialRoute();
   });
-  const [isIndexNowOpen, setIsIndexNowOpen] = useState(false);
 
   useEffect(() => {
-    // Automatically ping IndexNow (Bing/Yandex) for new/updated URLs (throttled 24h)
-    autoSyncIndexNowIfDue();
-
     const handleLocationChange = () => {
       setRouteState(detectInitialRoute());
     };
@@ -194,7 +184,6 @@ export default function App() {
       window.history.pushState({}, '', targetUrl);
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      // Update document title for SEO & clarity
       if (view === 'planos') {
         document.title = 'Planos & Proposta Comercial | Bora Digital Strategy';
       } else if (view === 'termos') {
@@ -209,62 +198,77 @@ export default function App() {
     }
   };
 
-  // Render standalone Termos de Uso page
   if (routeState.view === 'termos') {
     return (
-      <React.Suspense fallback={<div className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-400">Carregando termos de uso...</div>}>
+      <React.Suspense
+        fallback={
+          <main id="main-content" className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-300">
+            Carregando termos de uso...
+          </main>
+        }
+      >
         <TermosDeUsoPage
           onBackToHome={() => navigateTo('home')}
           onNavigateToPrivacidade={() => navigateTo('privacidade')}
         />
         <WhatsAppFloatingButton onNavigateToPlanos={() => navigateTo('planos')} />
-        <IndexNowModal isOpen={isIndexNowOpen} onClose={() => setIsIndexNowOpen(false)} />
       </React.Suspense>
     );
   }
 
-  // Render standalone Políticas de Privacidade page
   if (routeState.view === 'privacidade') {
     return (
-      <React.Suspense fallback={<div className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-400">Carregando política de privacidade...</div>}>
+      <React.Suspense
+        fallback={
+          <main id="main-content" className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-300">
+            Carregando política de privacidade...
+          </main>
+        }
+      >
         <PoliticaPrivacidadePage
           onBackToHome={() => navigateTo('home')}
           onNavigateToTermos={() => navigateTo('termos')}
         />
         <WhatsAppFloatingButton onNavigateToPlanos={() => navigateTo('planos')} />
-        <IndexNowModal isOpen={isIndexNowOpen} onClose={() => setIsIndexNowOpen(false)} />
       </React.Suspense>
     );
   }
 
-  // Render standalone Planos & Proposta page
   if (routeState.view === 'planos') {
     return (
-      <React.Suspense fallback={<div className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-400">Carregando planos...</div>}>
+      <React.Suspense
+        fallback={
+          <main id="main-content" className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-300">
+            Carregando planos...
+          </main>
+        }
+      >
         <PlanosPage onBackToHome={() => navigateTo('home')} />
         <WhatsAppFloatingButton onNavigateToPlanos={() => navigateTo('planos')} />
-        <IndexNowModal isOpen={isIndexNowOpen} onClose={() => setIsIndexNowOpen(false)} />
       </React.Suspense>
     );
   }
 
-  // Render dedicated Service Keyword SEO page
   if (routeState.view === 'service' && routeState.slug && SEO_PAGES[routeState.slug]) {
     return (
-      <React.Suspense fallback={<div className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-400">Carregando serviço...</div>}>
+      <React.Suspense
+        fallback={
+          <main id="main-content" className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-300">
+            Carregando serviço...
+          </main>
+        }
+      >
         <ServiceKeywordPage
           slug={routeState.slug}
-          onNavigate={(view, slug) => navigateTo(view as any, slug)}
+          onNavigate={(view, slug) => navigateTo(view as AppView, slug)}
         />
         <WhatsAppFloatingButton onNavigateToPlanos={() => navigateTo('planos')} />
-        <IndexNowModal isOpen={isIndexNowOpen} onClose={() => setIsIndexNowOpen(false)} />
       </React.Suspense>
     );
   }
 
-  // Render full landing page
   return (
-    <div className="min-h-screen bg-[#121417] text-[#F3F4F6] selection:bg-[#FA842D] selection:text-white flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-[#121417] text-[#F3F4F6] selection:bg-[#FA842D] selection:text-slate-950 flex flex-col relative overflow-hidden">
       {/* 3D Global Ambient Spatial Canvas */}
       <Ambient3DGrid />
 
@@ -277,43 +281,35 @@ export default function App() {
 
       {/* Main Page Sections */}
       <main id="main-content" className="flex-grow">
-        {/* 1. Hero Section (H1, Mobile-First, Target Keywords, Immediate WhatsApp CTA) */}
         <Hero />
-
-        {/* 2. Why Choose Us (SXO, GEO, Real Mobile-First Architecture) */}
         <WhyChooseUs />
-
-        {/* 3. Authority & EEAT (Google & IBM Certifications, UC Davis, Illinois, FSG) */}
         <AuthorityEEAT />
-
-        {/* 4. Core Services (Sites Profissionais, Google Ads, Google Meu Negócio, SEO/GEO) */}
         <ServicesSection onNavigateToService={(slug) => navigateTo('service', slug)} />
-
-        {/* 5. Pricing Grid (Opção 1, Opção 2, Opção 3 Mais Vendida) */}
         <PricingSection onOpenPlanosPage={() => navigateTo('planos')} />
-
-        {/* 6. Interactive Potential Simulator & Custom Diagnostic */}
         <PresenceSimulator />
-
-        {/* 7. Local Presence & Google Business Profile (Caxias do Sul - Bairro Exposição) */}
         <LocalPresenceGBP />
-
-        {/* 8. Social Proof & Verified Testimonials */}
         <Testimonials />
 
         {/* 9. High-Impact Closing CTA Banner */}
-        <section id="conversao-final" className="py-16 bg-gradient-to-br from-orange-950/35 via-[#181A1D] to-stone-900 border-y border-orange-500/30">
+        <section
+          id="conversao-final"
+          aria-labelledby="conversao-final-heading"
+          className="py-16 bg-gradient-to-br from-orange-950/35 via-[#181A1D] to-stone-900 border-y border-orange-500/30"
+        >
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm font-semibold mb-4">
-              <ShieldCheck className="w-4 h-4" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold mb-4">
+              <ShieldCheck width={16} height={16} className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Sem Burocracia • Resposta Rápida</span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight font-display">
+            <h2
+              id="conversao-final-heading"
+              className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight font-display"
+            >
               Pronto para colocar sua empresa na primeira página do Google?
             </h2>
 
-            <p className="mt-4 text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
+            <p className="mt-4 text-base sm:text-lg text-gray-200 max-w-2xl mx-auto leading-relaxed">
               Não perca clientes para a concorrência. Converse diretamente com nosso estrategista pelo WhatsApp e descubra o plano exato para atrair contatos qualificados.
             </p>
 
@@ -325,39 +321,38 @@ export default function App() {
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#20ba59] active:scale-98 text-slate-950 font-extrabold text-base sm:text-lg px-8 py-4 rounded-xl shadow-xl hover:shadow-emerald-500/25 transition-all cursor-pointer animate-whatsapp-pulse"
               >
-                <MessageCircle className="w-6 h-6 fill-slate-950 text-slate-950" />
+                <MessageCircle width={24} height={24} className="w-6 h-6 fill-slate-950 text-slate-950 shrink-0" aria-hidden="true" />
                 <span>Chamar no WhatsApp Oficial</span>
-                <ArrowRight className="w-5 h-5 text-slate-950" />
+                <ArrowRight width={20} height={20} className="w-5 h-5 text-slate-950 shrink-0" aria-hidden="true" />
               </a>
 
               <button
                 type="button"
                 onClick={() => navigateTo('planos')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FA842D] hover:bg-[#ea731b] text-white font-bold px-6 py-4 rounded-xl text-base transition-colors shadow-lg shadow-orange-500/20 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FA842D] hover:bg-[#ea731b] text-slate-950 font-extrabold px-6 py-4 rounded-xl text-base transition-colors shadow-lg shadow-orange-500/20 cursor-pointer"
               >
                 <span>Ver Opções de Planos e Preços</span>
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight width={20} height={20} className="w-5 h-5 text-slate-950 shrink-0" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-6 flex flex-wrap justify-center items-center gap-4 text-xs text-gray-400">
+            <div className="mt-6 flex flex-wrap justify-center items-center gap-4 text-xs text-gray-300">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 width={14} height={14} className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
                 Atendimento Direto com Especialista
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 width={14} height={14} className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
                 Caxias do Sul, Serra Gaúcha, Brasil & Exterior
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 width={14} height={14} className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
                 Sites Mobile-First Ultra Rápidos
               </span>
             </div>
           </div>
         </section>
 
-        {/* 10. FAQ Accordion (Common queries, SEO snippets) */}
         <FAQSection />
       </main>
 
@@ -368,14 +363,9 @@ export default function App() {
       <Footer
         onNavigateToPlanos={() => navigateTo('planos')}
         onNavigateToKeywordPage={(slug) => navigateTo('service', slug)}
-        onOpenIndexNow={() => setIsIndexNowOpen(true)}
         onNavigateToTermos={() => navigateTo('termos')}
         onNavigateToPrivacidade={() => navigateTo('privacidade')}
       />
-
-      {/* IndexNow Interactive Protocol Modal */}
-      <IndexNowModal isOpen={isIndexNowOpen} onClose={() => setIsIndexNowOpen(false)} />
     </div>
   );
 }
-

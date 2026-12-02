@@ -6,131 +6,167 @@ export const Ambient3DGrid: React.FC = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || window.innerWidth < 768) return;
 
-    // Handle resize
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
+    let started = false;
+    let animationFrameId: number | null = null;
+    let idleTimerId: number | null = null;
+    let idleCallbackId: number | null = null;
+    let cleanupCanvas: (() => void) | null = null;
 
-    // Track mouse & touch
-    let mouseX = width / 2;
-    let mouseY = height / 2;
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    };
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        mouseX = e.touches[0].clientX;
-        mouseY = e.touches[0].clientY;
-      }
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    const initGrid = () => {
+      if (started) return;
+      started = true;
 
-    // Generate 3D grid points (optimized count on mobile)
-    interface Point3D {
-      x: number;
-      y: number;
-      z: number;
-      baseX: number;
-      baseY: number;
-      baseZ: number;
-      size: number;
-      opacity: number;
-    }
+      window.removeEventListener('pointerdown', initGrid);
+      window.removeEventListener('scroll', initGrid);
+      window.removeEventListener('keydown', initGrid);
 
-    const points: Point3D[] = [];
-    const isMobile = window.innerWidth < 768;
-    const count = isMobile ? 36 : 75; // optimized lightweight count for mobile
-    for (let i = 0; i < count; i++) {
-      const x = (Math.random() - 0.5) * width * 1.5;
-      const y = (Math.random() - 0.5) * height * 1.5;
-      const z = Math.random() * 800 + 200;
-      points.push({
-        x,
-        y,
-        z,
-        baseX: x,
-        baseY: y,
-        baseZ: z,
-        size: Math.random() * 2 + 1,
-        opacity: Math.random() * 0.4 + 0.15,
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = (canvas.width = canvas.clientWidth || window.innerWidth);
+      let height = (canvas.height = canvas.clientHeight || window.innerHeight);
+
+      const resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width: w, height: h } = entry.contentRect;
+          if (w > 0 && h > 0) {
+            width = canvas.width = Math.round(w);
+            height = canvas.height = Math.round(h);
+          }
+        }
       });
-    }
+      resizeObserver.observe(canvas);
 
-    let time = 0;
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
+      let mouseX = width / 2;
+      let mouseY = height / 2;
+      const handleMouseMove = (e: MouseEvent) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+      };
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
-      time += prefersReducedMotion ? 0 : 0.005;
-
-      const fov = 400;
-      const cx = width / 2;
-      const cy = height / 2;
-
-      // Mouse influence
-      const targetOffX = (mouseX - cx) * 0.08;
-      const targetOffY = (mouseY - cy) * 0.08;
-
-      for (let i = 0; i < points.length; i++) {
-        const p = points[i];
-
-        if (!prefersReducedMotion) {
-          p.z -= 0.6;
-          if (p.z <= 50) {
-            p.z = 1000;
-          }
-        }
-
-        const scale = fov / (fov + p.z);
-        const projX = cx + (p.baseX + targetOffX) * scale;
-        const projY = cy + (p.baseY + targetOffY) * scale;
-
-        if (projX >= 0 && projX <= width && projY >= 0 && projY <= height) {
-          const alpha = p.opacity * scale * 1.2;
-          ctx.beginPath();
-          ctx.arc(projX, projY, p.size * scale * 1.5, 0, Math.PI * 2);
-
-          // Alternating subtle orange and warm white particles
-          if (i % 3 === 0) {
-            ctx.fillStyle = `rgba(250, 132, 45, ${alpha})`;
-          } else {
-            ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.6})`;
-          }
-          ctx.fill();
-        }
+      interface Point3D {
+        baseX: number;
+        baseY: number;
+        z: number;
+        size: number;
+        opacity: number;
       }
 
+      const points: Point3D[] = [];
+      const count = 60;
+      for (let i = 0; i < count; i++) {
+        points.push({
+          baseX: (Math.random() - 0.5) * width * 1.5,
+          baseY: (Math.random() - 0.5) * height * 1.5,
+          z: Math.random() * 800 + 200,
+          size: Math.random() * 2 + 1,
+          opacity: Math.random() * 0.4 + 0.15,
+        });
+      }
+
+      let isPageVisible = !document.hidden;
+      const render = () => {
+        if (!isPageVisible) {
+          animationFrameId = null;
+          return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        const fov = 400;
+        const cx = width / 2;
+        const cy = height / 2;
+        const targetOffX = (mouseX - cx) * 0.08;
+        const targetOffY = (mouseY - cy) * 0.08;
+
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          p.z -= 0.6;
+          if (p.z <= 50) p.z = 1000;
+
+          const scale = fov / (fov + p.z);
+          const projX = cx + (p.baseX + targetOffX) * scale;
+          const projY = cy + (p.baseY + targetOffY) * scale;
+
+          if (projX >= 0 && projX <= width && projY >= 0 && projY <= height) {
+            const alpha = p.opacity * scale * 1.2;
+            ctx.beginPath();
+            ctx.arc(projX, projY, p.size * scale * 1.5, 0, Math.PI * 2);
+            ctx.fillStyle =
+              i % 3 === 0 ? `rgba(250, 132, 45, ${alpha})` : `rgba(255, 255, 255, ${alpha * 0.6})`;
+            ctx.fill();
+          }
+        }
+
+        animationFrameId = requestAnimationFrame(render);
+      };
+
+      const handleVisibilityChange = () => {
+        isPageVisible = !document.hidden;
+        if (isPageVisible && animationFrameId === null) {
+          animationFrameId = requestAnimationFrame(render);
+        } else if (!isPageVisible && animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      };
+
+      document.addEventListener('visibilitychange', handleVisibilityChange);
       animationFrameId = requestAnimationFrame(render);
+
+      cleanupCanvas = () => {
+        if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+        resizeObserver.disconnect();
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('mousemove', handleMouseMove);
+      };
     };
 
-    render();
+    window.addEventListener('pointerdown', initGrid, { once: true, passive: true });
+    window.addEventListener('scroll', initGrid, { once: true, passive: true });
+    window.addEventListener('keydown', initGrid, { once: true, passive: true });
+
+    const scheduleIdle = () => {
+      idleTimerId = window.setTimeout(() => {
+        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => number })
+          .requestIdleCallback;
+        if (typeof ric === 'function') {
+          idleCallbackId = ric(initGrid);
+        } else {
+          initGrid();
+        }
+      }, 3600);
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true });
+    }
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('pointerdown', initGrid);
+      window.removeEventListener('scroll', initGrid);
+      window.removeEventListener('keydown', initGrid);
+      window.removeEventListener('load', scheduleIdle);
+      if (idleTimerId !== null) clearTimeout(idleTimerId);
+      const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void })
+        .cancelIdleCallback;
+      if (idleCallbackId !== null && typeof cic === 'function') {
+        cic(idleCallbackId);
+      }
+      if (cleanupCanvas) cleanupCanvas();
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none -z-10 opacity-50 sm:opacity-60"
+      className="hidden md:block fixed inset-0 w-full h-full pointer-events-none -z-10 opacity-60"
       aria-hidden="true"
     />
   );
