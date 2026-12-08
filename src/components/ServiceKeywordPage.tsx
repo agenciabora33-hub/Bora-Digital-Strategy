@@ -44,40 +44,7 @@ export const ServiceKeywordPage: React.FC<ServiceKeywordPageProps> = ({ slug, on
   const [selectedSegmentIdx, setSelectedSegmentIdx] = useState<number>(0);
 
   useEffect(() => {
-    const originalTitle = document.title;
-    document.title = pageData.seo.title;
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    const originalDesc = metaDesc ? metaDesc.getAttribute('content') : '';
-    if (metaDesc) {
-      metaDesc.setAttribute('content', pageData.seo.description);
-    }
-
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', pageData.seo.ogTitle);
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', pageData.seo.ogDescription);
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
     const currentCanonicalUrl = `https://boradigitalstrategy.com.br${pageData.seo.canonicalPath}`;
-    if (ogUrl) ogUrl.setAttribute('content', currentCanonicalUrl);
-
-    const canonicalTag = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    const originalCanonical = canonicalTag ? canonicalTag.getAttribute('href') : '';
-    if (canonicalTag) {
-      canonicalTag.setAttribute('href', currentCanonicalUrl);
-    }
-
-    const twitterUrl = document.querySelector('meta[name="twitter:url"]');
-    if (twitterUrl) twitterUrl.setAttribute('content', currentCanonicalUrl);
-
-    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
-    if (twitterTitle) twitterTitle.setAttribute('content', pageData.seo.ogTitle);
-
-    const twitterDesc = document.querySelector('meta[name="twitter:description"]');
-    if (twitterDesc) twitterDesc.setAttribute('content', pageData.seo.ogDescription);
-
     const jsonLdScriptId = 'service-keyword-jsonld';
     let scriptTag = document.getElementById(jsonLdScriptId) as HTMLScriptElement | null;
     if (!scriptTag) {
@@ -205,9 +172,6 @@ export const ServiceKeywordPage: React.FC<ServiceKeywordPageProps> = ({ slug, on
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     return () => {
-      document.title = originalTitle;
-      if (metaDesc && originalDesc) metaDesc.setAttribute('content', originalDesc);
-      if (canonicalTag && originalCanonical) canonicalTag.setAttribute('href', originalCanonical);
       if (scriptTag && scriptTag.parentNode) {
         scriptTag.parentNode.removeChild(scriptTag);
       }

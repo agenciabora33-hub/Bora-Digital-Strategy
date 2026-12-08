@@ -44,7 +44,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     setServicesDropdownOpen(false);
 
     if (window.location.pathname !== '/' && window.location.pathname !== '') {
-      window.location.href = `/#${targetId}`;
+      if (onNavigateToHome) {
+        onNavigateToHome();
+        setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      } else {
+        window.location.href = `/#${targetId}`;
+      }
       return;
     }
 

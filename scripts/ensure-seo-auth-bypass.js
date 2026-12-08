@@ -15,8 +15,8 @@ local host_header = string.lower(ngx.var.host or "")
 local request_uri = string.lower(ngx.var.uri or "")
 local user_agent = string.lower(ngx.var.http_user_agent or "")
 
--- 1. All requests to the public preview domain (ais-pre-*) must bypass the auth bridge completely
-if string.match(host_header, "ais%-pre") or string.match(host_header, "%.run%.app") or host_header == "localhost" or host_header == "127.0.0.1" or host_header == "test" or host_header == "[::1]" then
+-- 1. All requests to the official or public preview domains must bypass the auth bridge completely
+if host_header == "boradigitalstrategy.com.br" or host_header == "www.boradigitalstrategy.com.br" or string.match(host_header, "ais%-pre") or string.match(host_header, "%.run%.app") or host_header == "localhost" or host_header == "127.0.0.1" or host_header == "test" or host_header == "[::1]" then
   return
 end
 
@@ -50,8 +50,21 @@ if string.match(user_agent, "google") or
   return
 end
 
--- 3. Any sitemap, robots, verification file or static asset must bypass auth
-if string.match(request_uri, "^/sitemap") or
+-- 3. Any sitemap, robots, verification file, SPA route, or static asset must bypass auth
+if request_uri == "/" or
+   string.match(request_uri, "^/planos") or
+   string.match(request_uri, "^/criacao%-de%-sites") or
+   string.match(request_uri, "^/site%-profissional") or
+   string.match(request_uri, "^/google%-meu%-negocio") or
+   string.match(request_uri, "^/cadastro%-google%-meu%-negocio") or
+   string.match(request_uri, "^/anuncio%-patrocinado%-google") or
+   string.match(request_uri, "^/anuncios%-google%-ads") or
+   string.match(request_uri, "^/seo%-aeo%-sxo") or
+   string.match(request_uri, "^/aparecer%-no%-google") or
+   string.match(request_uri, "^/site%-para%-profissionais%-liberais") or
+   string.match(request_uri, "^/termos%-de%-uso") or
+   string.match(request_uri, "^/politicas%-de%-privacidade") or
+   string.match(request_uri, "^/sitemap") or
    string.match(request_uri, "^/robots%.txt") or
    string.match(request_uri, "^/bingsiteauth%.xml") or
    string.match(request_uri, "^/f49766fae89f46cfbfb86b2daaede1ab%.txt") or
@@ -59,6 +72,9 @@ if string.match(request_uri, "^/sitemap") or
    string.match(request_uri, "^/favicon") or
    string.match(request_uri, "^/logo") or
    string.match(request_uri, "^/assets/") or
+   string.match(request_uri, "%.css$") or
+   string.match(request_uri, "%.js$") or
+   string.match(request_uri, "%.woff2?$") or
    string.match(request_uri, "%.xml$") or
    string.match(request_uri, "%.txt$") or
    string.match(request_uri, "%.ico$") or

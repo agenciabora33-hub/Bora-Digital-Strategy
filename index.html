@@ -87,6 +87,35 @@
     />
     <meta name="twitter:image" content="https://i.ibb.co/GvbP499L/LOGO-AG-NCIA-BORA-2.png" />
     <meta name="twitter:image:alt" content="Logotipo Bora Digital Strategy" />
+    <script>
+      (function(){
+        var origin = 'https://boradigitalstrategy.com.br';
+        var path = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+        var validRoutes = [
+          '/',
+          '/planos',
+          '/criacao-de-sites',
+          '/site-profissional',
+          '/google-meu-negocio',
+          '/cadastro-google-meu-negocio',
+          '/anuncio-patrocinado-google',
+          '/anuncios-google-ads',
+          '/seo-aeo-sxo',
+          '/aparecer-no-google',
+          '/site-para-profissionais-liberais',
+          '/termos-de-uso',
+          '/politicas-de-privacidade'
+        ];
+        var canonicalPath = validRoutes.indexOf(path) !== -1 ? path : '/';
+        var canonicalUrl = origin + canonicalPath;
+        var canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
+        var ogUrlEl = document.querySelector('meta[property="og:url"]');
+        if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalUrl);
+        var twitterUrlEl = document.querySelector('meta[name="twitter:url"]');
+        if (twitterUrlEl) twitterUrlEl.setAttribute('content', canonicalUrl);
+      })();
+    </script>
 
     <!-- Preload LCP Logo WebP with responsive srcset for immediate paint without layout shift -->
     <link

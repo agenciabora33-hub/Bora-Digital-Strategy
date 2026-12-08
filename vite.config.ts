@@ -1,7 +1,244 @@
+import fs from 'fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import type { IncomingMessage, ServerResponse } from 'http';
 import {defineConfig} from 'vite';
+
+const CANONICAL_HOST = 'boradigitalstrategy.com.br';
+const CANONICAL_BASE_URL = `https://${CANONICAL_HOST}`;
+
+function createSeoAndApiMiddleware(isPreview = false) {
+  return async (
+    req: IncomingMessage,
+    res: ServerResponse,
+    next: (err?: unknown) => void
+  ) => {
+    const urlPath = req.url ? req.url.split('?')[0] : '';
+    const todayIso = new Date().toISOString().split('T')[0];
+    const urlPathLower = urlPath.toLowerCase().replace(/\/$/, '') || '/';
+
+    // Google HTML File Verification fallback
+    if (urlPathLower.startsWith('/google') && urlPathLower.endsWith('.html')) {
+      const fileName = urlPath.replace(/^\//, '');
+      const content = `google-site-verification: ${fileName}`;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(content, 'utf-8'));
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(content);
+      return;
+    }
+
+    // Bing Webmaster Tools XML Authentication (case-insensitive)
+    if (urlPathLower === '/bingsiteauth.xml') {
+      const xmlContent = `<?xml version="1.0"?>\n<users>\n\t<user>98F0A27B0D9CB1629C6C40110EBA6414</user>\n</users>\n`;
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(xmlContent, 'utf-8'));
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(xmlContent);
+      return;
+    }
+
+    // IndexNow / Bing Webmaster Plaintext Key Authentication
+    if (urlPathLower === '/f49766fae89f46cfbfb86b2daaede1ab.txt') {
+      const txtContent = 'f49766fae89f46cfbfb86b2daaede1ab\n';
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(txtContent, 'utf-8'));
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(txtContent);
+      return;
+    }
+
+    // Dynamic Sitemap (compatible with Microsoft Bing, Google, Yandex)
+    if (
+      urlPathLower === '/sitemap.xml' ||
+      urlPathLower === '/sitemaps.xml' ||
+      urlPathLower === '/sitemap_index.xml' ||
+      urlPathLower === '/sitemap'
+    ) {
+      const siteUrls = [
+        { loc: `${CANONICAL_BASE_URL}/`, priority: '1.0', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/planos`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/criacao-de-sites`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/site-profissional`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/google-meu-negocio`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/cadastro-google-meu-negocio`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/anuncio-patrocinado-google`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/anuncios-google-ads`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/seo-aeo-sxo`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/aparecer-no-google`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/site-para-profissionais-liberais`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/termos-de-uso`, priority: '0.6', changefreq: 'monthly' },
+        { loc: `${CANONICAL_BASE_URL}/politicas-de-privacidade`, priority: '0.6', changefreq: 'monthly' },
+      ];
+
+      const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${siteUrls
+        .map(
+          (u) =>
+            `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+        )
+        .join('\n')}\n</urlset>\n`;
+
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(sitemapXml, 'utf-8'));
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('X-Robots-Tag', 'all');
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(sitemapXml);
+      return;
+    }
+
+    // Plain text Sitemap
+    if (urlPathLower === '/sitemap.txt') {
+      const siteUrls = [
+        `${CANONICAL_BASE_URL}/`,
+        `${CANONICAL_BASE_URL}/planos`,
+        `${CANONICAL_BASE_URL}/criacao-de-sites`,
+        `${CANONICAL_BASE_URL}/site-profissional`,
+        `${CANONICAL_BASE_URL}/google-meu-negocio`,
+        `${CANONICAL_BASE_URL}/cadastro-google-meu-negocio`,
+        `${CANONICAL_BASE_URL}/anuncio-patrocinado-google`,
+        `${CANONICAL_BASE_URL}/anuncios-google-ads`,
+        `${CANONICAL_BASE_URL}/seo-aeo-sxo`,
+        `${CANONICAL_BASE_URL}/aparecer-no-google`,
+        `${CANONICAL_BASE_URL}/site-para-profissionais-liberais`,
+        `${CANONICAL_BASE_URL}/termos-de-uso`,
+        `${CANONICAL_BASE_URL}/politicas-de-privacidade`,
+      ];
+      const txtContent = siteUrls.join('\n') + '\n';
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(txtContent, 'utf-8'));
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('X-Robots-Tag', 'all');
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(txtContent);
+      return;
+    }
+
+    // Dynamic robots.txt
+    if (urlPathLower === '/robots.txt') {
+      const robotsTxt = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-InspectionTool\nAllow: /\n\nUser-agent: GoogleOther\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: msnbot\nAllow: /\n\nUser-agent: adidxbot\nAllow: /\n\nUser-agent: Applebot\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: FacebookBot\nAllow: /\n\nUser-agent: facebot\nAllow: /\n\nSitemap: ${CANONICAL_BASE_URL}/sitemap.xml\nSitemap: ${CANONICAL_BASE_URL}/sitemap.txt\n`;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(robotsTxt, 'utf-8'));
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(robotsTxt);
+      return;
+    }
+
+    // IndexNow Status API
+    if (urlPath === '/api/indexnow/status') {
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.end(
+        JSON.stringify({
+          status: 'ready',
+          key: 'f49766fae89f46cfbfb86b2daaede1ab',
+          keyFile: '/f49766fae89f46cfbfb86b2daaede1ab.txt',
+          engines: ['Microsoft Bing', 'Yandex', 'Seznam.cz', 'Naver'],
+        })
+      );
+      return;
+    }
+
+    // IndexNow Submission API
+    if (urlPath === '/api/indexnow/submit' && req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+      });
+      req.on('end', async () => {
+        try {
+          const data = JSON.parse(body || '{}');
+          const targetPayload = {
+            host: data.host || CANONICAL_HOST,
+            key: data.key || 'f49766fae89f46cfbfb86b2daaede1ab',
+            keyLocation:
+              data.keyLocation ||
+              `https://${data.host || CANONICAL_HOST}/f49766fae89f46cfbfb86b2daaede1ab.txt`,
+            urlList: data.urlList || [],
+          };
+
+          let upstreamStatus = 200;
+          try {
+            const upstream = await fetch('https://api.indexnow.org/indexnow', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body: JSON.stringify(targetPayload),
+            });
+            upstreamStatus = upstream.status;
+          } catch (e) {
+            console.log('[IndexNow Server] Upstream ping attempted:', e);
+            upstreamStatus = 202;
+          }
+
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          res.end(
+            JSON.stringify({
+              success: true,
+              statusCode: upstreamStatus,
+              message: 'URLs submetidas com sucesso ao IndexNow (Bing, Yandex, Seznam, Naver)',
+              engines: ['Microsoft Bing', 'Yandex', 'Seznam.cz', 'Naver'],
+              submittedUrlsCount: targetPayload.urlList.length,
+            })
+          );
+        } catch {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+        }
+      });
+      return;
+    }
+
+    // Preview SPA fallback: serve dist/index.html directly with HTTP 200 (no redirects)
+    if (
+      isPreview &&
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      !urlPath.startsWith('/api/') &&
+      !urlPath.startsWith('/assets/') &&
+      !/\.[a-zA-Z0-9]+$/.test(urlPath)
+    ) {
+      const distIndexPath = path.resolve(__dirname, 'dist', 'index.html');
+      if (fs.existsSync(distIndexPath)) {
+        const html = fs.readFileSync(distIndexPath);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Content-Length', html.byteLength);
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+        res.end(html);
+        return;
+      }
+    }
+
+    next();
+  };
+}
 
 export default defineConfig(() => {
   return {
@@ -11,216 +248,10 @@ export default defineConfig(() => {
       {
         name: 'indexnow-plugin',
         configureServer(server) {
-          server.middlewares.use(async (req, res, next) => {
-            const urlPath = req.url ? req.url.split('?')[0] : '';
-            const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString();
-            // Clean host: take first if comma-separated proxy list and strip port
-            const hostClean = rawHost.split(',')[0].trim().split(':')[0];
-            const currentHost = (hostClean && hostClean.includes('boradigitalstrategy.com.br'))
-              ? 'boradigitalstrategy.com.br'
-              : 'boradigitalstrategy.com.br';
-            const baseUrl = `https://${currentHost}`;
-            const todayIso = new Date().toISOString().split('T')[0];
-
-            const urlPathLower = urlPath.toLowerCase().replace(/\/$/, '') || '/';
-
-            // Google HTML File Verification fallback (e.g., /googlezh45CJj-9q98u4wZT4AMJa3dw9fvwlX4uNVkrJZ2x2Q.html)
-            if (urlPathLower.startsWith('/google') && urlPathLower.endsWith('.html')) {
-              const fileName = urlPath.replace(/^\//, '');
-              const content = `google-site-verification: ${fileName}`;
-              res.setHeader('Content-Type', 'text/html; charset=utf-8');
-              res.setHeader('Content-Length', Buffer.byteLength(content, 'utf-8'));
-              res.setHeader('Cache-Control', 'public, max-age=3600');
-              if (req.method === 'HEAD') {
-                res.end();
-                return;
-              }
-              res.end(content);
-              return;
-            }
-
-            // Bing Webmaster Tools XML Authentication
-            if (urlPathLower === '/bingsiteauth.xml') {
-              const xmlContent = `<?xml version="1.0"?>\n<users>\n\t<user>98F0A27B0D9CB1629C6C40110EBA6414</user>\n</users>`;
-              res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-              res.setHeader('Content-Length', Buffer.byteLength(xmlContent, 'utf-8'));
-              res.setHeader('Cache-Control', 'public, max-age=3600');
-              if (req.method === 'HEAD') {
-                res.end();
-                return;
-              }
-              res.end(xmlContent);
-              return;
-            }
-
-            // IndexNow / Bing Webmaster Plaintext Key Authentication (Official Key)
-            if (urlPathLower === '/f49766fae89f46cfbfb86b2daaede1ab.txt') {
-              const txtContent = 'f49766fae89f46cfbfb86b2daaede1ab';
-              res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-              res.setHeader('Content-Length', Buffer.byteLength(txtContent, 'utf-8'));
-              res.setHeader('Cache-Control', 'public, max-age=3600');
-              if (req.method === 'HEAD') {
-                res.end();
-                return;
-              }
-              res.end(txtContent);
-              return;
-            }
-
-            // Dynamic Sitemap (compatible with Microsoft Bing, Google, Yandex)
-            if (
-              urlPathLower === '/sitemap.xml' ||
-              urlPathLower === '/sitemaps.xml' ||
-              urlPathLower === '/sitemap_index.xml' ||
-              urlPathLower === '/sitemap'
-            ) {
-              const siteUrls = [
-                { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'weekly' },
-                { loc: `${baseUrl}/planos`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/criacao-de-sites`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/site-profissional`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/google-meu-negocio`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/cadastro-google-meu-negocio`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/anuncio-patrocinado-google`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/anuncios-google-ads`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/seo-aeo-sxo`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/aparecer-no-google`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/site-para-profissionais-liberais`, priority: '0.9', changefreq: 'weekly' },
-                { loc: `${baseUrl}/termos-de-uso`, priority: '0.6', changefreq: 'monthly' },
-                { loc: `${baseUrl}/politicas-de-privacidade`, priority: '0.6', changefreq: 'monthly' },
-              ];
-
-              const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${siteUrls
-                .map(
-                  (u) =>
-                    `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
-                )
-                .join('\n')}\n</urlset>`;
-
-              res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-              res.setHeader('Content-Length', Buffer.byteLength(sitemapXml, 'utf-8'));
-              res.setHeader('Cache-Control', 'public, max-age=3600');
-              res.setHeader('X-Robots-Tag', 'all');
-              if (req.method === 'HEAD') {
-                res.end();
-                return;
-              }
-              res.end(sitemapXml);
-              return;
-            }
-
-            // Plain text Sitemap (Alternative standard supported by Google and Bing)
-            if (urlPathLower === '/sitemap.txt') {
-              const siteUrls = [
-                `${baseUrl}/`,
-                `${baseUrl}/planos`,
-                `${baseUrl}/criacao-de-sites`,
-                `${baseUrl}/site-profissional`,
-                `${baseUrl}/google-meu-negocio`,
-                `${baseUrl}/cadastro-google-meu-negocio`,
-                `${baseUrl}/anuncio-patrocinado-google`,
-                `${baseUrl}/anuncios-google-ads`,
-                `${baseUrl}/seo-aeo-sxo`,
-                `${baseUrl}/aparecer-no-google`,
-                `${baseUrl}/site-para-profissionais-liberais`,
-                `${baseUrl}/termos-de-uso`,
-                `${baseUrl}/politicas-de-privacidade`,
-              ];
-              const txtContent = siteUrls.join('\n') + '\n';
-              res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-              res.setHeader('Content-Length', Buffer.byteLength(txtContent, 'utf-8'));
-              res.setHeader('Cache-Control', 'public, max-age=3600');
-              res.setHeader('X-Robots-Tag', 'all');
-              if (req.method === 'HEAD') {
-                res.end();
-                return;
-              }
-              res.end(txtContent);
-              return;
-            }
-
-            // Dynamic robots.txt
-            if (urlPathLower === '/robots.txt') {
-              const robotsTxt = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-InspectionTool\nAllow: /\n\nUser-agent: GoogleOther\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: msnbot\nAllow: /\n\nUser-agent: adidxbot\nAllow: /\n\nUser-agent: Applebot\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: FacebookBot\nAllow: /\n\nUser-agent: facebot\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\nSitemap: ${baseUrl}/sitemap.txt\n`;
-              res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-              res.setHeader('Content-Length', Buffer.byteLength(robotsTxt, 'utf-8'));
-              res.setHeader('Cache-Control', 'public, max-age=3600');
-              if (req.method === 'HEAD') {
-                res.end();
-                return;
-              }
-              res.end(robotsTxt);
-              return;
-            }
-
-            // IndexNow Status API
-            if (urlPath === '/api/indexnow/status') {
-              res.setHeader('Content-Type', 'application/json');
-              res.setHeader('Access-Control-Allow-Origin', '*');
-              res.end(
-                JSON.stringify({
-                  status: 'ready',
-                  key: 'f49766fae89f46cfbfb86b2daaede1ab',
-                  keyFile: '/f49766fae89f46cfbfb86b2daaede1ab.txt',
-                  engines: ['Microsoft Bing', 'Yandex', 'Seznam.cz', 'Naver'],
-                })
-              );
-              return;
-            }
-
-            // IndexNow Submission API
-            if (urlPath === '/api/indexnow/submit' && req.method === 'POST') {
-              let body = '';
-              req.on('data', (chunk) => {
-                body += chunk;
-              });
-              req.on('end', async () => {
-                try {
-                  const data = JSON.parse(body || '{}');
-                  const targetPayload = {
-                    host: data.host || currentHost,
-                    key: data.key || 'f49766fae89f46cfbfb86b2daaede1ab',
-                    keyLocation:
-                      data.keyLocation ||
-                      `https://${data.host || currentHost}/f49766fae89f46cfbfb86b2daaede1ab.txt`,
-                    urlList: data.urlList || [],
-                  };
-
-                  let upstreamStatus = 200;
-                  try {
-                    const upstream = await fetch('https://api.indexnow.org/indexnow', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-                      body: JSON.stringify(targetPayload),
-                    });
-                    upstreamStatus = upstream.status;
-                  } catch (e) {
-                    console.log('[IndexNow Server] Upstream ping attempted:', e);
-                    upstreamStatus = 202; // Accepted
-                  }
-
-                  res.setHeader('Content-Type', 'application/json');
-                  res.setHeader('Access-Control-Allow-Origin', '*');
-                  res.end(
-                    JSON.stringify({
-                      success: true,
-                      statusCode: upstreamStatus,
-                      message: 'URLs submetidas com sucesso ao IndexNow (Bing, Yandex, Seznam, Naver)',
-                      engines: ['Microsoft Bing', 'Yandex', 'Seznam.cz', 'Naver'],
-                      submittedUrlsCount: targetPayload.urlList.length,
-                    })
-                  );
-                } catch (parseError) {
-                  res.statusCode = 400;
-                  res.setHeader('Content-Type', 'application/json');
-                  res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-                }
-              });
-              return;
-            }
-
-            next();
-          });
+          server.middlewares.use(createSeoAndApiMiddleware(false));
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use(createSeoAndApiMiddleware(true));
         },
       },
       {

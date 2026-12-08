@@ -41,13 +41,13 @@ export type AppView = 'home' | 'planos' | 'service' | 'termos' | 'privacidade';
 export default function App() {
   const detectInitialRoute = (): { view: AppView; slug?: string } => {
     if (typeof window === 'undefined') return { view: 'home' };
-    const path = window.location.pathname.toLowerCase();
+    const cleanPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
     const hash = window.location.hash.toLowerCase();
     const search = window.location.search.toLowerCase();
 
     if (
-      path.startsWith('/termos-de-uso') ||
-      path.startsWith('/termos') ||
+      cleanPath === '/termos-de-uso' ||
+      cleanPath === '/termos' ||
       hash.startsWith('#/termos-de-uso') ||
       hash.startsWith('#/termos') ||
       search.includes('pagina=termos-de-uso') ||
@@ -58,9 +58,9 @@ export default function App() {
     }
 
     if (
-      path.startsWith('/politicas-de-privacidade') ||
-      path.startsWith('/politica-de-privacidade') ||
-      path.startsWith('/privacidade') ||
+      cleanPath === '/politicas-de-privacidade' ||
+      cleanPath === '/politica-de-privacidade' ||
+      cleanPath === '/privacidade' ||
       hash.startsWith('#/politicas-de-privacidade') ||
       hash.startsWith('#/politica-de-privacidade') ||
       hash.startsWith('#/privacidade') ||
@@ -72,9 +72,9 @@ export default function App() {
     }
 
     if (
-      path.startsWith('/planos') ||
-      path.startsWith('/precos') ||
-      path.startsWith('/proposta') ||
+      cleanPath === '/planos' ||
+      cleanPath === '/precos' ||
+      cleanPath === '/proposta' ||
       hash.startsWith('#/planos') ||
       hash.startsWith('#/precos') ||
       hash.startsWith('#/proposta') ||
@@ -85,10 +85,19 @@ export default function App() {
     }
 
     const knownSlugs = Object.keys(SEO_PAGES);
+    // 1. Exact path match first (avoids e.g. 'google-meu-negocio' matching '/cadastro-google-meu-negocio')
     for (const slug of knownSlugs) {
+      if (cleanPath === `/${slug}`) {
+        return { view: 'service', slug };
+      }
+    }
+
+    // 2. Hash / query fallback ordered longest-first to avoid partial slug collisions
+    const sortedSlugs = [...knownSlugs].sort((a, b) => b.length - a.length);
+    for (const slug of sortedSlugs) {
       if (
-        path.includes(slug) ||
-        hash.includes(slug) ||
+        hash === `#/${slug}` ||
+        hash === `#${slug}` ||
         search.includes(`servico=${slug}`) ||
         search.includes(`pagina=${slug}`)
       ) {
@@ -121,48 +130,67 @@ export default function App() {
     let currentTitle = 'Bora Digital Strategy | Atendimento Global • Sede em Caxias do Sul';
     let currentDesc =
       'Especialistas em dar máxima visibilidade a negócios locais para gerar mais clientes, vendas e agendamentos. Construção de Sites, gestão do Perfil do Google e Anúncios Patrocinados.';
+    let currentOgTitle = currentTitle;
+    let currentOgDesc = currentDesc;
 
     if (routeState.view === 'planos') {
       currentPath = '/planos';
       currentTitle = 'Planos & Proposta Comercial | Bora Digital Strategy';
       currentDesc =
         'Confira nossos planos e soluções digitais sob medida para sua empresa crescer no Google com previsibilidade.';
+      currentOgTitle = currentTitle;
+      currentOgDesc = currentDesc;
     } else if (routeState.view === 'termos') {
       currentPath = '/termos-de-uso';
       currentTitle = 'Termos de Uso & Condições Gerais | Bora Digital Strategy';
       currentDesc =
         'Termos de Uso e Condições Gerais dos serviços de marketing digital e desenvolvimento web da Bora Digital Strategy.';
+      currentOgTitle = currentTitle;
+      currentOgDesc = currentDesc;
     } else if (routeState.view === 'privacidade') {
       currentPath = '/politicas-de-privacidade';
       currentTitle = 'Política de Privacidade & Proteção de Dados (LGPD) | Bora Digital Strategy';
       currentDesc =
         'Política de Privacidade e Proteção de Dados em conformidade com a LGPD e diretrizes de Google, Bing e Meta.';
-    } else if (routeState.view === 'service' && routeState.slug) {
-      currentPath = `/${routeState.slug}`;
-      currentTitle = SEO_PAGES[routeState.slug]?.seo.title || currentTitle;
-      currentDesc = SEO_PAGES[routeState.slug]?.seo.description || currentDesc;
+      currentOgTitle = currentTitle;
+      currentOgDesc = currentDesc;
+    } else if (routeState.view === 'service' && routeState.slug && SEO_PAGES[routeState.slug]) {
+      const seoData = SEO_PAGES[routeState.slug].seo;
+      currentPath = seoData.canonicalPath || `/${routeState.slug}`;
+      currentTitle = seoData.title || currentTitle;
+      currentDesc = seoData.description || currentDesc;
+      currentOgTitle = seoData.ogTitle || currentTitle;
+      currentOgDesc = seoData.ogDescription || currentDesc;
     }
 
     if (typeof window !== 'undefined') {
       document.title = currentTitle;
       const origin = 'https://boradigitalstrategy.com.br';
       const canonicalUrl = `${origin}${currentPath === '/' ? '/' : currentPath}`;
+
       const canonicalEl = document.querySelector('link[rel="canonical"]');
-      if (canonicalEl) {
-        canonicalEl.setAttribute('href', canonicalUrl);
-      }
+      if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
+
       const ogUrlEl = document.querySelector('meta[property="og:url"]');
-      if (ogUrlEl) {
-        ogUrlEl.setAttribute('content', canonicalUrl);
-      }
+      if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalUrl);
+
+      const ogTitleEl = document.querySelector('meta[property="og:title"]');
+      if (ogTitleEl) ogTitleEl.setAttribute('content', currentOgTitle);
+
+      const ogDescEl = document.querySelector('meta[property="og:description"]');
+      if (ogDescEl) ogDescEl.setAttribute('content', currentOgDesc);
+
       const twitterUrlEl = document.querySelector('meta[name="twitter:url"]');
-      if (twitterUrlEl) {
-        twitterUrlEl.setAttribute('content', canonicalUrl);
-      }
+      if (twitterUrlEl) twitterUrlEl.setAttribute('content', canonicalUrl);
+
+      const twitterTitleEl = document.querySelector('meta[name="twitter:title"]');
+      if (twitterTitleEl) twitterTitleEl.setAttribute('content', currentOgTitle);
+
+      const twitterDescEl = document.querySelector('meta[name="twitter:description"]');
+      if (twitterDescEl) twitterDescEl.setAttribute('content', currentOgDesc);
+
       const descEl = document.querySelector('meta[name="description"]');
-      if (descEl) {
-        descEl.setAttribute('content', currentDesc);
-      }
+      if (descEl) descEl.setAttribute('content', currentDesc);
     }
 
     trackPageView(currentPath, currentTitle);
@@ -181,20 +209,10 @@ export default function App() {
       } else if (view === 'service' && slug) {
         targetUrl = `/${slug}`;
       }
-      window.history.pushState({}, '', targetUrl);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      if (view === 'planos') {
-        document.title = 'Planos & Proposta Comercial | Bora Digital Strategy';
-      } else if (view === 'termos') {
-        document.title = 'Termos de Uso & Condições Gerais | Bora Digital Strategy';
-      } else if (view === 'privacidade') {
-        document.title = 'Política de Privacidade & Proteção de Dados (LGPD) | Bora Digital Strategy';
-      } else if (view === 'service' && slug && SEO_PAGES[slug]) {
-        document.title = SEO_PAGES[slug].seo.title;
-      } else {
-        document.title = 'Bora Digital Strategy | Atendimento Global • Sede em Caxias do Sul';
+      if (window.location.pathname !== targetUrl) {
+        window.history.pushState({}, '', targetUrl);
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 

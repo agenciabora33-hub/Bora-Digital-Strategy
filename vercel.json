@@ -1,5 +1,6 @@
 {
   "trailingSlash": false,
+  "cleanUrls": false,
   "headers": [
     {
       "source": "/sitemap.xml",
@@ -32,6 +33,13 @@
       ]
     },
     {
+      "source": "/bingsiteauth.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    },
+    {
       "source": "/f49766fae89f46cfbfb86b2daaede1ab.txt",
       "headers": [
         { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
@@ -41,7 +49,11 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|.*\\.[\\w]+$).*)",
+      "source": "/bingsiteauth.xml",
+      "destination": "/BingSiteAuth.xml"
+    },
+    {
+      "source": "/((?!api/|assets/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
   ]
