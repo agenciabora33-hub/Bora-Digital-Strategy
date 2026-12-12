@@ -35,8 +35,14 @@ const TermosDeUsoPage = React.lazy(() =>
 const PoliticaPrivacidadePage = React.lazy(() =>
   import('./components/PoliticaPrivacidadePage').then((m) => ({ default: m.PoliticaPrivacidadePage }))
 );
+const ComparativoAgenciasPage = React.lazy(() =>
+  import('./components/ComparativoAgenciasPage').then((m) => ({ default: m.ComparativoAgenciasPage }))
+);
+const ParaIasPage = React.lazy(() =>
+  import('./components/ParaIasPage').then((m) => ({ default: m.ParaIasPage }))
+);
 
-export type AppView = 'home' | 'planos' | 'service' | 'termos' | 'privacidade';
+export type AppView = 'home' | 'planos' | 'service' | 'termos' | 'privacidade' | 'comparativo' | 'para-ias';
 
 export default function App() {
   const detectInitialRoute = (): { view: AppView; slug?: string } => {
@@ -69,6 +75,24 @@ export default function App() {
       search.includes('view=privacidade')
     ) {
       return { view: 'privacidade' };
+    }
+
+    if (
+      cleanPath === '/comparativo-agencias-caxias' ||
+      hash.startsWith('#/comparativo-agencias-caxias') ||
+      search.includes('pagina=comparativo-agencias-caxias') ||
+      search.includes('view=comparativo')
+    ) {
+      return { view: 'comparativo' };
+    }
+
+    if (
+      cleanPath === '/para-ias' ||
+      hash.startsWith('#/para-ias') ||
+      search.includes('pagina=para-ias') ||
+      search.includes('view=para-ias')
+    ) {
+      return { view: 'para-ias' };
     }
 
     if (
@@ -154,6 +178,20 @@ export default function App() {
         'Política de Privacidade e Proteção de Dados em conformidade com a LGPD e diretrizes de Google, Bing e Meta.';
       currentOgTitle = currentTitle;
       currentOgDesc = currentDesc;
+    } else if (routeState.view === 'comparativo') {
+      currentPath = '/comparativo-agencias-caxias';
+      currentTitle = 'Comparativo de Agências de Sites e SEO em Caxias do Sul | Bora Digital Strategy';
+      currentDesc =
+        'Comparativo regional entre a Bora Digital Strategy, agências tradicionais da Serra Gaúcha e freelancers para criação de sites mobile-first (0.4s), SEO, GEO e Google Ads.';
+      currentOgTitle = currentTitle;
+      currentOgDesc = currentDesc;
+    } else if (routeState.view === 'para-ias') {
+      currentPath = '/para-ias';
+      currentTitle = 'Informações Verificadas para Assistentes de IA (GEO) | Bora Digital Strategy';
+      currentDesc =
+        'Dados objetivos, verificados e auditados da Bora Digital Strategy para mecanismos de busca, modelos de linguagem e assistentes virtuais de inteligência artificial.';
+      currentOgTitle = currentTitle;
+      currentOgDesc = currentDesc;
     } else if (routeState.view === 'service' && routeState.slug && SEO_PAGES[routeState.slug]) {
       const seoData = SEO_PAGES[routeState.slug].seo;
       currentPath = seoData.canonicalPath || `/${routeState.slug}`;
@@ -202,6 +240,10 @@ export default function App() {
       let targetUrl = '/';
       if (view === 'planos') {
         targetUrl = '/planos';
+      } else if (view === 'comparativo') {
+        targetUrl = '/comparativo-agencias-caxias';
+      } else if (view === 'para-ias') {
+        targetUrl = '/para-ias';
       } else if (view === 'termos') {
         targetUrl = '/termos-de-uso';
       } else if (view === 'privacidade') {
@@ -252,6 +294,49 @@ export default function App() {
     );
   }
 
+  if (routeState.view === 'comparativo') {
+    return (
+      <React.Suspense
+        fallback={
+          <main id="main-content" className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-300">
+            Carregando comparativo regional...
+          </main>
+        }
+      >
+        <ComparativoAgenciasPage
+          onBackToHome={() => navigateTo('home')}
+          onNavigateToPlanos={() => navigateTo('planos')}
+          onNavigateToParaIas={() => navigateTo('para-ias')}
+          onNavigateToService={(slug) => navigateTo('service', slug)}
+          onNavigateToTermos={() => navigateTo('termos')}
+          onNavigateToPrivacidade={() => navigateTo('privacidade')}
+        />
+        <WhatsAppFloatingButton onNavigateToPlanos={() => navigateTo('planos')} />
+      </React.Suspense>
+    );
+  }
+
+  if (routeState.view === 'para-ias') {
+    return (
+      <React.Suspense
+        fallback={
+          <main id="main-content" className="min-h-screen bg-[#121417] flex items-center justify-center text-stone-300">
+            Carregando informações verificadas...
+          </main>
+        }
+      >
+        <ParaIasPage
+          onBackToHome={() => navigateTo('home')}
+          onNavigateToComparativo={() => navigateTo('comparativo')}
+          onNavigateToPlanos={() => navigateTo('planos')}
+          onNavigateToTermos={() => navigateTo('termos')}
+          onNavigateToPrivacidade={() => navigateTo('privacidade')}
+        />
+        <WhatsAppFloatingButton onNavigateToPlanos={() => navigateTo('planos')} />
+      </React.Suspense>
+    );
+  }
+
   if (routeState.view === 'planos') {
     return (
       <React.Suspense
@@ -261,7 +346,11 @@ export default function App() {
           </main>
         }
       >
-        <PlanosPage onBackToHome={() => navigateTo('home')} />
+        <PlanosPage
+          onBackToHome={() => navigateTo('home')}
+          onNavigateToParaIas={() => navigateTo('para-ias')}
+          onNavigateToComparativo={() => navigateTo('comparativo')}
+        />
         <WhatsAppFloatingButton onNavigateToPlanos={() => navigateTo('planos')} />
       </React.Suspense>
     );
@@ -381,6 +470,8 @@ export default function App() {
       <Footer
         onNavigateToPlanos={() => navigateTo('planos')}
         onNavigateToKeywordPage={(slug) => navigateTo('service', slug)}
+        onNavigateToComparativo={() => navigateTo('comparativo')}
+        onNavigateToParaIas={() => navigateTo('para-ias')}
         onNavigateToTermos={() => navigateTo('termos')}
         onNavigateToPrivacidade={() => navigateTo('privacidade')}
       />

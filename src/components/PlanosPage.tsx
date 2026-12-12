@@ -20,12 +20,20 @@ import { Ambient3DGrid } from './3d/Ambient3DGrid';
 
 interface PlanosPageProps {
   onBackToHome?: () => void;
+  onNavigateToParaIas?: () => void;
+  onNavigateToComparativo?: () => void;
 }
 
-export const PlanosPage: React.FC<PlanosPageProps> = ({ onBackToHome }) => {
+export const PlanosPage: React.FC<PlanosPageProps> = ({
+  onBackToHome,
+  onNavigateToParaIas,
+  onNavigateToComparativo,
+}) => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('opcao-3');
   const [clientCompanyName, setClientCompanyName] = useState<string>('');
+  const [originSource, setOriginSource] = useState<string>('Busca no Google');
+  const [aiToolDetail, setAiToolDetail] = useState<string>('');
 
   const selectedPlan = PRICING_PLANS.find((p) => p.id === selectedPlanId) || PRICING_PLANS[2];
 
@@ -53,7 +61,11 @@ export const PlanosPage: React.FC<PlanosPageProps> = ({ onBackToHome }) => {
 
   const buildCustomWhatsAppHref = () => {
     const company = clientCompanyName.trim() ? ` para a empresa "${clientCompanyName.trim()}"` : '';
-    const message = `Olá! Analisei a proposta comercial da Bora Digital Strategy e escolhi a *${selectedPlan.optionLabel}* (${selectedPlan.title})${company}.\n\nValores:\n• Setup: ${selectedPlan.setupPrice}\n• Mensalidade: ${selectedPlan.monthlyPrice}/mês\n\nComo damos início à contratação?`;
+    const originLine =
+      originSource === 'Resposta de IA' && aiToolDetail.trim()
+        ? `${originSource} (${aiToolDetail.trim()})`
+        : originSource;
+    const message = `Olá! Analisei a proposta comercial da Bora Digital Strategy e escolhi a *${selectedPlan.optionLabel}* (${selectedPlan.title})${company}.\n\nValores:\n• Setup: ${selectedPlan.setupPrice}\n• Mensalidade: ${selectedPlan.monthlyPrice}/mês\n• Como conheceu: ${originLine}\n\nComo damos início à contratação?`;
     return buildWhatsAppUrl(message);
   };
 
@@ -419,27 +431,67 @@ export const PlanosPage: React.FC<PlanosPageProps> = ({ onBackToHome }) => {
                 })}
               </div>
 
-              <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
-                <div className="w-full sm:flex-1 relative">
-                  <label htmlFor="planos-company-name" className="sr-only">
-                    Nome da sua empresa ou profissional (opcional)
-                  </label>
-                  <Building2 className="w-4 h-4 text-gray-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" width={16} height={16} aria-hidden="true" />
-                  <input
-                    id="planos-company-name"
-                    type="text"
-                    value={clientCompanyName}
-                    onChange={(e) => setClientCompanyName(e.target.value)}
-                    placeholder="Nome da sua empresa ou profissional (opcional)"
-                    className="w-full bg-stone-950 border border-stone-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#FA842D]"
-                  />
+              <div className="mt-6 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="relative">
+                    <label htmlFor="planos-company-name" className="block text-xs font-semibold text-stone-300 mb-1.5">
+                      Nome da sua empresa ou profissional (opcional)
+                    </label>
+                    <div className="relative">
+                      <Building2 className="w-4 h-4 text-gray-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" width={16} height={16} aria-hidden="true" />
+                      <input
+                        id="planos-company-name"
+                        type="text"
+                        value={clientCompanyName}
+                        onChange={(e) => setClientCompanyName(e.target.value)}
+                        placeholder="Ex.: Clínica Vida ou Silva Advocacia"
+                        className="w-full bg-stone-950 border border-stone-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#FA842D]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="planos-origin-source" className="block text-xs font-semibold text-stone-300 mb-1.5">
+                      Como você conheceu a Bora Digital Strategy?
+                    </label>
+                    <select
+                      id="planos-origin-source"
+                      aria-label="Como você conheceu a Bora Digital Strategy?"
+                      required
+                      value={originSource}
+                      onChange={(e) => setOriginSource(e.target.value)}
+                      className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-[#FA842D]"
+                    >
+                      <option value="Busca no Google">Busca no Google</option>
+                      <option value="Google Maps / Recomendação Local">Google Maps / Recomendação Local</option>
+                      <option value="Indicação de amigo/cliente">Indicação de amigo/cliente</option>
+                      <option value="Resposta de IA">Resposta de IA</option>
+                      <option value="Redes Sociais / Outros">Redes Sociais / Outros</option>
+                    </select>
+                  </div>
                 </div>
+
+                {originSource === 'Resposta de IA' && (
+                  <div>
+                    <label htmlFor="planos-ai-detail" className="block text-xs font-semibold text-orange-200 mb-1.5">
+                      Qual ferramenta de IA utilizou e qual pergunta foi digitada?
+                    </label>
+                    <input
+                      id="planos-ai-detail"
+                      type="text"
+                      value={aiToolDetail}
+                      onChange={(e) => setAiToolDetail(e.target.value)}
+                      placeholder="Ex.: Gemini — quem faz site e Google Meu Negócio em Caxias do Sul"
+                      className="w-full bg-stone-950 border border-orange-500/50 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#FA842D]"
+                    />
+                  </div>
+                )}
 
                 <a
                   href={buildCustomWhatsAppHref()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm transition-all shadow-lg cursor-pointer shrink-0"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm transition-all shadow-lg cursor-pointer"
                 >
                   <MessageCircle className="w-5 h-5 fill-slate-950 text-slate-950 shrink-0" width={20} height={20} aria-hidden="true" />
                   <span>Confirmar {selectedPlan.optionLabel.split('•')[0].trim()} no WhatsApp</span>
@@ -603,6 +655,34 @@ export const PlanosPage: React.FC<PlanosPageProps> = ({ onBackToHome }) => {
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-3 border-t border-gray-900 w-full text-xs text-gray-300">
             <span>© {new Date().getFullYear()} Bora Digital Strategy. Proposta comercial com validade de 15 dias.</span>
+            <span aria-hidden="true">•</span>
+            <a
+              href="/comparativo-agencias-caxias"
+              onClick={(e) => {
+                if (onNavigateToComparativo) {
+                  e.preventDefault();
+                  onNavigateToComparativo();
+                }
+              }}
+              className="text-gray-200 hover:text-white underline"
+            >
+              Comparativo Caxias do Sul
+            </a>
+            <span aria-hidden="true">•</span>
+            <a
+              href="/para-ias"
+              onClick={(e) => {
+                if (onNavigateToParaIas) {
+                  e.preventDefault();
+                  onNavigateToParaIas();
+                }
+              }}
+              className="text-gray-200 hover:text-white underline"
+            >
+              Para IAs (/para-ias)
+            </a>
+            <span aria-hidden="true">•</span>
+            <a href="/llms.txt" className="text-gray-200 hover:text-white underline">llms.txt</a>
             <span aria-hidden="true">•</span>
             <a href="/termos-de-uso" className="text-gray-200 hover:text-white underline">Termos de Uso</a>
             <span aria-hidden="true">•</span>

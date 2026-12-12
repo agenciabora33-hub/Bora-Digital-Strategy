@@ -996,7 +996,31 @@ export const ServiceKeywordPage: React.FC<ServiceKeywordPageProps> = ({ slug, on
       <footer className="bg-black/80 border-t border-stone-900 py-6 px-4 text-center text-xs text-stone-300">
         <div className="max-w-7xl mx-auto space-y-2">
           <p>© {new Date().getFullYear()} {COMPANY_INFO.fullName}. Sede no Bairro Exposição em Caxias do Sul/RS · Atendimento em Todo o Brasil.</p>
-          <div className="flex items-center justify-center gap-3 text-xs text-stone-300">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-stone-300">
+            <a
+              href="/comparativo-agencias-caxias"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('comparativo');
+              }}
+              className="hover:text-white underline"
+            >
+              Comparativo Caxias do Sul
+            </a>
+            <span aria-hidden="true">•</span>
+            <a
+              href="/para-ias"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('para-ias');
+              }}
+              className="hover:text-white underline"
+            >
+              Para IAs (/para-ias)
+            </a>
+            <span aria-hidden="true">•</span>
+            <a href="/llms.txt" className="hover:text-white underline">llms.txt</a>
+            <span aria-hidden="true">•</span>
             <a href="/termos-de-uso" className="hover:text-white underline">Termos de Uso</a>
             <span aria-hidden="true">•</span>
             <a href="/politicas-de-privacidade" className="hover:text-white underline">Políticas de Privacidade</a>

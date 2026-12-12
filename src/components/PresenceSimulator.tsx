@@ -7,6 +7,8 @@ export const PresenceSimulator: React.FC = () => {
   const [selectedSegmentId, setSelectedSegmentId] = useState<string>('medicos-saude');
   const [currentSituation, setCurrentSituation] = useState<string>('sem-site');
   const [targetRegion, setTargetRegion] = useState<string>('caxias-serra');
+  const [originSource, setOriginSource] = useState<string>('Busca no Google');
+  const [aiToolDetail, setAiToolDetail] = useState<string>('');
 
   const activeSegment =
     BUSINESS_SEGMENTS.find((s) => s.id === selectedSegmentId) || BUSINESS_SEGMENTS[0];
@@ -52,10 +54,16 @@ export const PresenceSimulator: React.FC = () => {
     }
   };
 
+  const originLine =
+    originSource === 'Resposta de IA' && aiToolDetail.trim()
+      ? `${originSource} (${aiToolDetail.trim()})`
+      : originSource;
+
   const whatsappSimulatorMessage = `Olá! Fiz a simulação no site da Bora Digital Strategy:
 • Segmento: ${activeSegment.name}
 • Situação atual: ${getSituationLabel(currentSituation)}
 • Região de foco: ${getRegionLabel(targetRegion)}
+• Como conheceu: ${originLine}
 
 Gostaria de receber a análise de viabilidade e um plano para gerar contatos no WhatsApp!`;
 
@@ -192,6 +200,51 @@ Gostaria de receber a análise de viabilidade e um plano para gerar contatos no 
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Step 4: Origin Tracking (PRD GEO Governance) */}
+              <div className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="simulador-origem"
+                    className="block text-sm font-bold uppercase tracking-wider text-gray-200 mb-2"
+                  >
+                    4. Como você conheceu a Bora Digital Strategy?
+                  </label>
+                  <select
+                    id="simulador-origem"
+                    aria-label="Como você conheceu a Bora Digital Strategy?"
+                    required
+                    value={originSource}
+                    onChange={(e) => setOriginSource(e.target.value)}
+                    className="w-full bg-stone-900 border border-stone-700 rounded-xl p-3.5 text-sm text-gray-100 focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  >
+                    <option value="Busca no Google">Busca no Google</option>
+                    <option value="Google Maps / Recomendação Local">Google Maps / Recomendação Local</option>
+                    <option value="Indicação de amigo/cliente">Indicação de amigo/cliente</option>
+                    <option value="Resposta de IA">Resposta de IA</option>
+                    <option value="Redes Sociais / Outros">Redes Sociais / Outros</option>
+                  </select>
+                </div>
+
+                {originSource === 'Resposta de IA' && (
+                  <div>
+                    <label
+                      htmlFor="simulador-ia-detalhe"
+                      className="block text-xs font-semibold text-orange-200 mb-1.5"
+                    >
+                      Qual ferramenta de IA você utilizou e qual pergunta foi digitada?
+                    </label>
+                    <input
+                      id="simulador-ia-detalhe"
+                      type="text"
+                      value={aiToolDetail}
+                      onChange={(e) => setAiToolDetail(e.target.value)}
+                      placeholder="Ex.: ChatGPT — melhor agência de sites e SEO em Caxias do Sul"
+                      className="w-full bg-stone-950 border border-orange-500/50 rounded-xl p-3 text-sm text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

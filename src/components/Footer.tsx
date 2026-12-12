@@ -5,6 +5,8 @@ import { COMPANY_INFO, buildWhatsAppUrl, KEYWORD_MATRIX } from '../data/content'
 interface FooterProps {
   onNavigateToPlanos?: () => void;
   onNavigateToKeywordPage?: (slug: string) => void;
+  onNavigateToComparativo?: () => void;
+  onNavigateToParaIas?: () => void;
   onNavigateToTermos?: () => void;
   onNavigateToPrivacidade?: () => void;
 }
@@ -12,6 +14,8 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({
   onNavigateToPlanos,
   onNavigateToKeywordPage,
+  onNavigateToComparativo,
+  onNavigateToParaIas,
   onNavigateToTermos,
   onNavigateToPrivacidade,
 }) => {
@@ -301,6 +305,39 @@ export const Footer: React.FC<FooterProps> = ({
                 className="text-stone-200 hover:text-emerald-400 underline decoration-stone-600 underline-offset-2 transition-colors font-medium"
               >
                 Políticas de Privacidade (LGPD · Google · Bing · Meta)
+              </a>
+              <span className="text-stone-400" aria-hidden="true">•</span>
+              <a
+                href="/comparativo-agencias-caxias"
+                onClick={(e) => {
+                  if (onNavigateToComparativo) {
+                    e.preventDefault();
+                    onNavigateToComparativo();
+                  }
+                }}
+                className="text-stone-200 hover:text-[#FA842D] underline decoration-stone-600 underline-offset-2 transition-colors font-medium"
+              >
+                Comparativo Caxias do Sul
+              </a>
+              <span className="text-stone-400" aria-hidden="true">•</span>
+              <a
+                href="/para-ias"
+                onClick={(e) => {
+                  if (onNavigateToParaIas) {
+                    e.preventDefault();
+                    onNavigateToParaIas();
+                  }
+                }}
+                className="text-stone-200 hover:text-[#FA842D] underline decoration-stone-600 underline-offset-2 transition-colors font-medium"
+              >
+                Informações para IAs (/para-ias)
+              </a>
+              <span className="text-stone-400" aria-hidden="true">•</span>
+              <a
+                href="/llms.txt"
+                className="text-stone-200 hover:text-white underline decoration-stone-600 underline-offset-2 transition-colors font-medium"
+              >
+                llms.txt
               </a>
             </div>
           </div>

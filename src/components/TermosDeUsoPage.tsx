@@ -460,7 +460,19 @@ export const TermosDeUsoPage: React.FC<TermosDeUsoPageProps> = ({
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-300">
             <p>© {new Date().getFullYear()} {COMPANY_INFO.fullName}. Todos os direitos reservados.</p>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a href="/comparativo-agencias-caxias" className="text-stone-200 hover:text-white transition-colors underline">
+                Comparativo Caxias do Sul
+              </a>
+              <span aria-hidden="true">•</span>
+              <a href="/para-ias" className="text-stone-200 hover:text-white transition-colors underline">
+                Para IAs (/para-ias)
+              </a>
+              <span aria-hidden="true">•</span>
+              <a href="/llms.txt" className="text-stone-200 hover:text-white transition-colors underline">
+                llms.txt
+              </a>
+              <span aria-hidden="true">•</span>
               <span className="text-white font-semibold">Termos de Uso</span>
               <span aria-hidden="true">•</span>
               <button

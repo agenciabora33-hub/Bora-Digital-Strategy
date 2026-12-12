@@ -34,8 +34,12 @@ if string.match(user_agent, "google") or
    string.match(user_agent, "whatsapp") or
    string.match(user_agent, "telegram") or
    string.match(user_agent, "gptbot") or
+   string.match(user_agent, "oai%-searchbot") or
    string.match(user_agent, "chatgpt") or
    string.match(user_agent, "perplexity") or
+   string.match(user_agent, "claudebot") or
+   string.match(user_agent, "anthropic") or
+   string.match(user_agent, "google%-extended") or
    string.match(user_agent, "bot") or
    string.match(user_agent, "crawler") or
    string.match(user_agent, "spider") or
@@ -53,6 +57,9 @@ end
 -- 3. Any sitemap, robots, verification file, SPA route, or static asset must bypass auth
 if request_uri == "/" or
    string.match(request_uri, "^/planos") or
+   string.match(request_uri, "^/comparativo%-agencias%-caxias") or
+   string.match(request_uri, "^/para%-ias") or
+   string.match(request_uri, "^/llms%.txt") or
    string.match(request_uri, "^/criacao%-de%-sites") or
    string.match(request_uri, "^/site%-profissional") or
    string.match(request_uri, "^/google%-meu%-negocio") or

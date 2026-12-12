@@ -71,6 +71,8 @@ function createSeoAndApiMiddleware(isPreview = false) {
       const siteUrls = [
         { loc: `${CANONICAL_BASE_URL}/`, priority: '1.0', changefreq: 'weekly' },
         { loc: `${CANONICAL_BASE_URL}/planos`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/comparativo-agencias-caxias`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${CANONICAL_BASE_URL}/para-ias`, priority: '0.8', changefreq: 'weekly' },
         { loc: `${CANONICAL_BASE_URL}/criacao-de-sites`, priority: '0.9', changefreq: 'weekly' },
         { loc: `${CANONICAL_BASE_URL}/site-profissional`, priority: '0.9', changefreq: 'weekly' },
         { loc: `${CANONICAL_BASE_URL}/google-meu-negocio`, priority: '0.9', changefreq: 'weekly' },
@@ -108,6 +110,8 @@ function createSeoAndApiMiddleware(isPreview = false) {
       const siteUrls = [
         `${CANONICAL_BASE_URL}/`,
         `${CANONICAL_BASE_URL}/planos`,
+        `${CANONICAL_BASE_URL}/comparativo-agencias-caxias`,
+        `${CANONICAL_BASE_URL}/para-ias`,
         `${CANONICAL_BASE_URL}/criacao-de-sites`,
         `${CANONICAL_BASE_URL}/site-profissional`,
         `${CANONICAL_BASE_URL}/google-meu-negocio`,
@@ -119,6 +123,7 @@ function createSeoAndApiMiddleware(isPreview = false) {
         `${CANONICAL_BASE_URL}/site-para-profissionais-liberais`,
         `${CANONICAL_BASE_URL}/termos-de-uso`,
         `${CANONICAL_BASE_URL}/politicas-de-privacidade`,
+        `${CANONICAL_BASE_URL}/llms.txt`,
       ];
       const txtContent = siteUrls.join('\n') + '\n';
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -133,9 +138,28 @@ function createSeoAndApiMiddleware(isPreview = false) {
       return;
     }
 
+    // Serve llms.txt cleanly in dev and preview
+    if (urlPathLower === '/llms.txt') {
+      const llmsPath = path.resolve(__dirname, 'public', 'llms.txt');
+      if (fs.existsSync(llmsPath)) {
+        const llmsContent = fs.readFileSync(llmsPath);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('Content-Length', llmsContent.byteLength);
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.setHeader('X-Robots-Tag', 'all');
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+        res.end(llmsContent);
+        return;
+      }
+    }
+
     // Dynamic robots.txt
     if (urlPathLower === '/robots.txt') {
-      const robotsTxt = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-InspectionTool\nAllow: /\n\nUser-agent: GoogleOther\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: msnbot\nAllow: /\n\nUser-agent: adidxbot\nAllow: /\n\nUser-agent: Applebot\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: FacebookBot\nAllow: /\n\nUser-agent: facebot\nAllow: /\n\nSitemap: ${CANONICAL_BASE_URL}/sitemap.xml\nSitemap: ${CANONICAL_BASE_URL}/sitemap.txt\n`;
+      const robotsTxt = `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Google-InspectionTool\nAllow: /\n\nUser-agent: GoogleOther\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: msnbot\nAllow: /\n\nUser-agent: adidxbot\nAllow: /\n\nUser-agent: Applebot\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: anthropic-ai\nAllow: /\n\nUser-agent: FacebookBot\nAllow: /\n\nUser-agent: facebot\nAllow: /\n\nSitemap: ${CANONICAL_BASE_URL}/sitemap.xml\nSitemap: ${CANONICAL_BASE_URL}/sitemap.txt\n`;
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       res.setHeader('Content-Length', Buffer.byteLength(robotsTxt, 'utf-8'));
       res.setHeader('Cache-Control', 'public, max-age=3600');
